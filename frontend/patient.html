@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicare – Patient Portal</title>
+  <meta name="description" content="Your personal Medicare patient portal – view prescriptions, medicine history, and manage your health records." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       Design Tokens
+    ══════════════════════════════════════════════════════════════ */
+    :root {
+      --brand-blue:     #2563eb;
+      --brand-teal:     #0891b2;
+      --brand-green:    #059669;
+      --brand-purple:   #7c3aed;
+      --brand-bg:       linear-gradient(135deg, #1e40af 0%, #0891b2 60%, #065f46 100%);
+
+      --primary:        #2563eb;
+      --primary-dark:   #1d4ed8;
+      --primary-light:  #eff6ff;
+      --teal:           #0891b2;
+      --teal-light:     #ecfeff;
+      --green:          #059669;
+      --green-light:    #d1fae5;
+      --amber:          #d97706;
+      --amber-light:    #fef3c7;
+      --red:            #dc2626;
+      --red-light:      #fee2e2;
+      --purple:         #7c3aed;
+      --purple-light:   #ede9fe;
+
+      --gray-50:  #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+      --gray-900: #0f172a;
+
+      --radius-sm: 8px;
+      --radius:    12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow:    0 4px 16px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+      --shadow-lg: 0 12px 32px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.06);
+      --shadow-xl: 0 24px 64px rgba(0,0,0,.18);
+      --ease: cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── Reset ────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.6;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; font-family: inherit; }
+    input, select, textarea { font-family: inherit; }
+
+    /* ══════════════════════════════════════════════════════════════
+       LOGIN PAGE
+    ══════════════════════════════════════════════════════════════ */
+    #login-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* Brand panel */
+    .login-brand {
+      background: var(--brand-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 48px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-brand::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.06);
+      top: -140px; right: -140px;
+    }
+    .login-brand::after {
+      content: '';
+      position: absolute;
+      width: 360px; height: 360px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.04);
+      bottom: -100px; left: -80px;
+    }
+    .brand-logo {
+      font-size: 64px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .brand-title {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+    .brand-title span { color: #93c5fd; }
+    .brand-subtitle {
+      font-size: 15px;
+      opacity: .8;
+      text-align: center;
+      max-width: 340px;
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 40px;
+    }
+    .brand-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-pill {
+      background: rgba(255,255,255,.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50px;
+      padding: 8px 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Form panel */
+    .login-form-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 48px;
+      background: white;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+    }
+    .login-card-header {
+      margin-bottom: 32px;
+    }
+    .login-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .login-card-header h2 {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--gray-900);
+      letter-spacing: -.5px;
+      margin-bottom: 6px;
+    }
+    .login-card-header p {
+      color: var(--gray-500);
+      font-size: 14px;
+    }
+
+    /* Form elements */
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      transition: all 200ms var(--ease);
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+    .form-input::placeholder { color: var(--gray-400); }
+    .input-icon-wrap {
+      position: relative;
+    }
+    .input-icon-wrap .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .input-icon-wrap .form-input {
+      padding-left: 42px;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--teal) 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 200ms var(--ease);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(37,99,235,.3);
+    }
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(37,99,235,.4);
+    }
+    .btn-login:active { transform: translateY(0); }
+
+    /* Demo credentials box */
+    .demo-box {
+      background: linear-gradient(135deg, #eff6ff, #ecfeff);
+      border: 1.5px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-top: 4px;
+    }
+    .demo-box-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .demo-cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .demo-cred-row:last-child { margin-bottom: 0; }
+    .demo-cred-label {
+      font-size: 12px;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+    .demo-cred-value {
+      font-size: 12px;
+      color: var(--gray-800);
+      font-weight: 600;
+      font-family: 'Courier New', monospace;
+      background: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--gray-200);
+    }
+    .demo-fill-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      margin-top: 12px;
+      padding: 8px;
+      background: white;
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      transition: all 200ms var(--ease);
+    }
+    .demo-fill-btn:hover { background: var(--primary-light); }
+
+    /* Error message */
+    .login-error {
+      background: #fee2e2;
+      border: 1.5px solid #fca5a5;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--red);
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       DASHBOARD PAGE
+    ══════════════════════════════════════════════════════════════ */
+    #dashboard-page { display: none; min-height: 100vh; background: var(--gray-50); }
+
+    /* Top navigation */
+    .dash-topbar {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 32px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 8px rgba(0,0,0,.06);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar-brand-icon {
+      width: 40px; height: 40px;
+      background: var(--brand-bg);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .topbar-brand-text {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gray-900);
+      letter-spacing: -.3px;
+    }
+    .topbar-brand-text small {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-welcome {
+      font-size: 14px;
+      color: var(--gray-600);
+    }
+    .topbar-welcome strong {
+      color: var(--gray-900);
+    }
+    .topbar-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+    .btn-logout {
+      padding: 8px 18px;
+      background: var(--gray-100);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all 200ms var(--ease);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-logout:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: var(--red);
+    }
+
+    /* Welcome banner */
+    .welcome-banner {
+      background: var(--brand-bg);
+      padding: 36px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-banner::before {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.06);
+      top: -80px; right: 10%;
+    }
+    .welcome-banner::after {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.04);
+      bottom: -60px; right: 30%;
+    }
+    .welcome-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .welcome-text-group h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -.5px;
+      margin-bottom: 6px;
+    }
+    .welcome-text-group h1 span { color: #93c5fd; }
+    .welcome-text-group p {
+      color: rgba(255,255,255,.75);
+      font-size: 14px;
+    }
+    .welcome-health-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50px;
+      padding: 10px 20px;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Dashboard layout */
+    .dash-body {
+      padding: 32px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Profile card */
+    .profile-section {
+      margin-bottom: 32px;
+    }
+    .profile-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-100);
+      overflow: hidden;
+    }
+    .profile-card-banner {
+      height: 6px;
+      background: linear-gradient(135deg, var(--primary), var(--teal), var(--green));
+    }
+    .profile-card-body {
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .profile-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .profile-avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: white;
+      box-shadow: 0 4px 16px rgba(37,99,235,.3);
+    }
+    .profile-online-dot {
+      width: 14px; height: 14px;
+      background: var(--green);
+      border-radius: 50%;
+      border: 2px solid white;
+      position: absolute;
+      bottom: 2px; right: 2px;
+    }
+    .profile-info { flex: 1; min-width: 200px; }
+    .profile-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gray-900);
+      letter-spacing: -.3px;
+      margin-bottom: 4px;
+    }
+    .profile-id {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-bottom: 12px;
+      font-family: 'Courier New', monospace;
+    }
+    .profile-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .profile-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pb-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .pb-teal { background: var(--teal-light); color: #0e7490; }
+    .pb-red  { background: var(--red-light); color: var(--red); }
+    .profile-stats {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .profile-stat {
+      text-align: center;
+    }
+    .profile-stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gray-900);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .profile-stat-label {
+      font-size: 11px;
+      color: var(--gray-500);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .profile-stat-divider {
+      width: 1px;
+      background: var(--gray-200);
+      min-height: 40px;
+    }
+
+    /* Section headers */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-900);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .section-icon {
+      width: 34px; height: 34px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .icon-blue   { background: var(--primary-light); }
+    .icon-green  { background: var(--green-light); }
+    .icon-amber  { background: var(--amber-light); }
+    .section-count {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 50px;
+      margin-left: 8px;
+    }
+
+    /* Dashboard two-column grid */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* ── Prescription Cards ──────────────────────────────────── */
+    .rx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .rx-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-100);
+      padding: 20px;
+      transition: all 200ms var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+    .rx-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      border-radius: 4px 0 0 4px;
+    }
+    .rx-card:nth-child(1)::before { background: var(--primary); }
+    .rx-card:nth-child(2)::before { background: var(--teal); }
+    .rx-card:nth-child(3)::before { background: var(--green); }
+    .rx-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+    .rx-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .rx-doctor-info { display: flex; align-items: center; gap: 12px; }
+    .rx-doctor-avatar {
+      width: 42px; height: 42px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+    .rx-card:nth-child(1) .rx-doctor-avatar { background: linear-gradient(135deg, var(--primary), #60a5fa); }
+    .rx-card:nth-child(2) .rx-doctor-avatar { background: linear-gradient(135deg, var(--teal), #22d3ee); }
+    .rx-card:nth-child(3) .rx-doctor-avatar { background: linear-gradient(135deg, var(--green), #34d399); }
+    .rx-doctor-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 2px;
+    }
+    .rx-doctor-date {
+      font-size: 12px;
+      color: var(--gray-400);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .rx-date-pill {
+      background: var(--gray-100);
+      color: var(--gray-500);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 50px;
+      white-space: nowrap;
+    }
+    .rx-diagnosis {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--gray-700);
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+    }
+    .rx-diagnosis-label {
+      font-weight: 600;
+      color: var(--gray-500);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+    .rx-medicines-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--gray-500);
+      margin-bottom: 8px;
+    }
+    .rx-medicines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .rx-medicine-pill {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .rx-medicine-pill::before {
+      content: '💊';
+      font-size: 11px;
+    }
+
+    /* ── Medicine Timeline ───────────────────────────────────── */
+    .med-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .med-timeline-item {
+      display: flex;
+      gap: 16px;
+      position: relative;
+      padding-bottom: 20px;
+    }
+    .med-timeline-item:last-child { padding-bottom: 0; }
+    .med-timeline-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .med-dot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      border: 2px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    }
+    .med-timeline-item:nth-child(1) .med-dot { background: linear-gradient(135deg, var(--red-light), #fca5a5); }
+    .med-timeline-item:nth-child(2) .med-dot { background: linear-gradient(135deg, var(--amber-light), #fcd34d); }
+    .med-timeline-item:nth-child(3) .med-dot { background: linear-gradient(135deg, var(--teal-light), #67e8f9); }
+    .med-timeline-line {
+      width: 2px;
+      flex: 1;
+      background: var(--gray-200);
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+    .med-timeline-item:last-child .med-timeline-line { display: none; }
+    .med-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-100);
+      padding: 16px 18px;
+      flex: 1;
+      transition: all 200ms var(--ease);
+    }
+    .med-card:hover { box-shadow: var(--shadow); transform: translateX(4px); }
+    .med-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 6px;
+    }
+    .med-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .med-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .med-tag-duration { background: var(--green-light); color: var(--green); }
+    .med-tag-purpose  { background: var(--purple-light); color: var(--purple); }
+
+    /* Upcoming appointments teaser */
+    .apt-teaser-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-100);
+      padding: 24px;
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .apt-teaser-icon {
+      width: 56px; height: 56px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--amber-light), #fcd34d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .apt-teaser-text { flex: 1; }
+    .apt-teaser-text h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+    .apt-teaser-text p {
+      font-size: 13px;
+      color: var(--gray-500);
+    }
+    .btn-apt {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 200ms var(--ease);
+      white-space: nowrap;
+    }
+    .btn-apt:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,.35); }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .anim-1 { animation: fadeSlideUp .5s ease both; }
+    .anim-2 { animation: fadeSlideUp .5s .1s ease both; }
+    .anim-3 { animation: fadeSlideUp .5s .2s ease both; }
+    .anim-4 { animation: fadeSlideUp .5s .3s ease both; }
+
+    /* Spinner for login */
+    .btn-login .spin {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spinA .6s linear infinite;
+    }
+    @keyframes spinA { to { transform: rotate(360deg); } }
+    .btn-login.loading .spin { display: block; }
+    .btn-login.loading .btn-text { opacity: .7; }
+
+    /* ── Responsive ────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      #login-page { grid-template-columns: 1fr; }
+      .login-brand { display: none; }
+      .login-form-panel { padding: 40px 24px; }
+
+      .dash-body { padding: 20px 16px; }
+      .welcome-banner { padding: 24px 20px; }
+      .dash-grid { grid-template-columns: 1fr; }
+      .profile-card-body { padding: 20px; gap: 18px; }
+      .profile-stats { gap: 20px; }
+      .dash-topbar { padding: 0 20px; }
+      .topbar-welcome { display: none; }
+    }
+    @media (max-width: 600px) {
+      .brand-title { font-size: 28px; }
+      .welcome-text-group h1 { font-size: 22px; }
+      .profile-stats { display: none; }
+      .apt-teaser-card { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       LOGIN PAGE
+  ══════════════════════════════════════════════════════════════ -->
+  <div id="login-page">
+
+    <!-- Brand Panel -->
+    <div class="login-brand" aria-hidden="true">
+      <div class="brand-logo">🏥</div>
+      <h1 class="brand-title">Medicare<br /><span>Patient</span> Portal</h1>
+      <p class="brand-subtitle">
+        Your personal health companion — track prescriptions, medicine history, and stay on top of your wellness journey.
+      </p>
+      <div class="brand-pills">
+        <div class="brand-pill">📋 Digital Prescriptions</div>
+        <div class="brand-pill">💊 Medicine Tracker</div>
+        <div class="brand-pill">🔒 Secure & Private</div>
+        <div class="brand-pill">📅 Appointment Mgmt</div>
+      </div>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="login-form-panel">
+      <div class="login-card">
+        <div class="login-card-header">
+          <div class="login-eyebrow">🏥 Medicare · Patient Portal</div>
+          <h2>Welcome back!</h2>
+          <p>Sign in to access your health dashboard and records.</p>
+        </div>
+
+        <div id="login-error" class="login-error" role="alert">
+          ⚠️ Invalid credentials. Please try the demo credentials below.
+        </div>
+
+        <form id="patient-login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="p-email">Email / Username</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">📧</span>
+              <input
+                id="p-email"
+                type="email"
+                class="form-input"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="p-password">Password</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">🔒</span>
+              <input
+                id="p-password"
+                type="password"
+                class="form-input"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login" id="p-login-btn">
+            <span class="spin"></span>
+            <span class="btn-text">Sign In to Dashboard →</span>
+          </button>
+        </form>
+
+        <!-- Demo Credentials -->
+        <div class="demo-box">
+          <div class="demo-box-title">🔑 Demo Credentials</div>
+          <div class="demo-cred-row">
+            <span class="demo-cred-label">Email</span>
+            <span class="demo-cred-value">demo@healthapp.com</span>
+          </div>
+          <div class="demo-cred-row">
+            <span class="demo-cred-label">Password</span>
+            <span class="demo-cred-value">demo123</span>
+          </div>
+          <button class="demo-fill-btn" id="demo-fill-btn" type="button">
+            ✨ Use demo credentials to explore the app
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       DASHBOARD PAGE
+  ══════════════════════════════════════════════════════════════ -->
+  <div id="dashboard-page" role="main">
+
+    <!-- Top Navigation -->
+    <nav class="dash-topbar">
+      <div class="topbar-brand">
+        <div class="topbar-brand-icon">🏥</div>
+        <div class="topbar-brand-text">
+          Medicare
+          <small>Patient Portal</small>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-welcome">Welcome back, <strong>Rahul!</strong></span>
+        <div class="topbar-avatar" aria-label="User avatar">RS</div>
+        <button class="btn-logout" id="logout-btn" aria-label="Logout">
+          🚪 Logout
+        </button>
+      </div>
+    </nav>
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+      <div class="welcome-inner">
+        <div class="welcome-text-group">
+          <h1>👋 Welcome back, <span>Rahul Sharma!</span></h1>
+          <p>Here's an overview of your health records and prescription history.</p>
+        </div>
+        <div class="welcome-health-chip">
+          💚 Health Status: Good
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="dash-body">
+
+      <!-- Patient Profile Card -->
+      <div class="profile-section anim-1">
+        <div class="profile-card">
+          <div class="profile-card-banner"></div>
+          <div class="profile-card-body">
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar" aria-label="Patient avatar">RS</div>
+              <div class="profile-online-dot" title="Active"></div>
+            </div>
+            <div class="profile-info">
+              <div class="profile-name">Rahul Sharma</div>
+              <div class="profile-id">Patient ID: #PAT-2024-00127</div>
+              <div class="profile-badges">
+                <span class="profile-badge pb-blue">👤 Age: 34</span>
+                <span class="profile-badge pb-teal">⚧ Male</span>
+                <span class="profile-badge pb-red">🩸 Blood: B+</span>
+              </div>
+            </div>
+            <div class="profile-stats">
+              <div class="profile-stat">
+                <div class="profile-stat-value">3</div>
+                <div class="profile-stat-label">Prescriptions</div>
+              </div>
+              <div class="profile-stat-divider"></div>
+              <div class="profile-stat">
+                <div class="profile-stat-value">3</div>
+                <div class="profile-stat-label">Medicines</div>
+              </div>
+              <div class="profile-stat-divider"></div>
+              <div class="profile-stat">
+                <div class="profile-stat-value">3</div>
+                <div class="profile-stat-label">Doctors Seen</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-column dashboard grid -->
+      <div class="dash-grid">
+
+        <!-- LEFT: Prescription History -->
+        <div class="anim-2">
+          <div class="section-header">
+            <div class="section-title">
+              <div class="section-icon icon-blue">📋</div>
+              Prescription History
+              <span class="section-count">3</span>
+            </div>
+          </div>
+          <div class="rx-list">
+
+            <!-- Rx 1 -->
+            <div class="rx-card">
+              <div class="rx-card-top">
+                <div class="rx-doctor-info">
+                  <div class="rx-doctor-avatar">M</div>
+                  <div>
+                    <div class="rx-doctor-name">Dr. Mehta</div>
+                    <div class="rx-doctor-date">📅 12 Feb 2026</div>
+                  </div>
+                </div>
+                <span class="rx-date-pill">Latest</span>
+              </div>
+              <div class="rx-diagnosis">
+                <span class="rx-diagnosis-label">Diagnosis</span>
+                🤒 Fever &amp; Cold
+              </div>
+              <div class="rx-medicines-label">Medicines Prescribed</div>
+              <div class="rx-medicines">
+                <span class="rx-medicine-pill">Paracetamol</span>
+                <span class="rx-medicine-pill">Cetirizine</span>
+              </div>
+            </div>
+
+            <!-- Rx 2 -->
+            <div class="rx-card">
+              <div class="rx-card-top">
+                <div class="rx-doctor-info">
+                  <div class="rx-doctor-avatar">S</div>
+                  <div>
+                    <div class="rx-doctor-name">Dr. Singh</div>
+                    <div class="rx-doctor-date">📅 05 Jan 2026</div>
+                  </div>
+                </div>
+                <span class="rx-date-pill">Jan 2026</span>
+              </div>
+              <div class="rx-diagnosis">
+                <span class="rx-diagnosis-label">Diagnosis</span>
+                🦴 Back Pain
+              </div>
+              <div class="rx-medicines-label">Medicines Prescribed</div>
+              <div class="rx-medicines">
+                <span class="rx-medicine-pill">Ibuprofen</span>
+                <span class="rx-medicine-pill">Muscle Relaxant</span>
+              </div>
+            </div>
+
+            <!-- Rx 3 -->
+            <div class="rx-card">
+              <div class="rx-card-top">
+                <div class="rx-doctor-info">
+                  <div class="rx-doctor-avatar">P</div>
+                  <div>
+                    <div class="rx-doctor-name">Dr. Patel</div>
+                    <div class="rx-doctor-date">📅 20 Dec 2025</div>
+                  </div>
+                </div>
+                <span class="rx-date-pill">Dec 2025</span>
+              </div>
+              <div class="rx-diagnosis">
+                <span class="rx-diagnosis-label">Diagnosis</span>
+                🔥 Acidity
+              </div>
+              <div class="rx-medicines-label">Medicines Prescribed</div>
+              <div class="rx-medicines">
+                <span class="rx-medicine-pill">Pantoprazole</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: Medicine History Timeline -->
+        <div class="anim-3">
+          <div class="section-header">
+            <div class="section-title">
+              <div class="section-icon icon-green">💊</div>
+              Medicine History
+              <span class="section-count">3</span>
+            </div>
+          </div>
+          <div class="med-timeline">
+
+            <!-- Med 1 -->
+            <div class="med-timeline-item">
+              <div class="med-timeline-left">
+                <div class="med-dot">💊</div>
+                <div class="med-timeline-line"></div>
+              </div>
+              <div class="med-card">
+                <div class="med-name">Paracetamol</div>
+                <div class="med-meta">
+                  <span class="med-tag med-tag-duration">⏱ 5 days</span>
+                  <span class="med-tag med-tag-purpose">🩺 Fever</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Med 2 -->
+            <div class="med-timeline-item">
+              <div class="med-timeline-left">
+                <div class="med-dot">💊</div>
+                <div class="med-timeline-line"></div>
+              </div>
+              <div class="med-card">
+                <div class="med-name">Ibuprofen</div>
+                <div class="med-meta">
+                  <span class="med-tag med-tag-duration">⏱ 7 days</span>
+                  <span class="med-tag med-tag-purpose">🩺 Pain Relief</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Med 3 -->
+            <div class="med-timeline-item">
+              <div class="med-timeline-left">
+                <div class="med-dot">💊</div>
+              </div>
+              <div class="med-card">
+                <div class="med-name">Pantoprazole</div>
+                <div class="med-meta">
+                  <span class="med-tag med-tag-duration">⏱ 10 days</span>
+                  <span class="med-tag med-tag-purpose">🩺 Acidity</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- /dash-grid -->
+
+      <!-- Pending Payment Teaser -->
+      <div class="apt-teaser-card anim-4" id="pending-pay-card" style="margin-bottom: 24px; border-left: 4px solid var(--amber);">
+        <div class="apt-teaser-icon" style="background: var(--amber-light); color: var(--amber);">💳</div>
+        <div class="apt-teaser-text">
+          <h3 style="color: var(--amber); margin-bottom: 4px;">Action Required: Pending Consultation Fee</h3>
+          <p>You have a pending un-paid bill of <strong>₹ 1,500.00</strong> for your previous General Checkup.</p>
+        </div>
+        <button class="btn-apt" style="background: var(--primary); color: white;" type="button" onclick="window.location.href='payment.html?userId=PATIENTDEMO'">
+          Pay via UPI Scanner
+        </button>
+      </div>
+
+      <!-- Paid Status Card (Hidden initially) -->
+      <div class="apt-teaser-card anim-4" id="paid-success-card" style="display: none; margin-bottom: 24px; border-left: 4px solid var(--green);">
+        <div class="apt-teaser-icon" style="background: var(--green-light); color: var(--green);">✅</div>
+        <div class="apt-teaser-text">
+          <h3 style="color: var(--green); margin-bottom: 4px;">Payment Received</h3>
+          <p>Your recent payment of <strong>₹ 1,500.00</strong> was successfully processed. Thank you!</p>
+        </div>
+      </div>
+
+      <!-- Next appointment teaser -->
+      <div class="apt-teaser-card anim-4" style="border-left: 4px solid var(--primary);">
+        <div class="apt-teaser-icon">📅</div>
+        <div class="apt-teaser-text">
+          <h3>No upcoming appointments</h3>
+          <p>Book a consultation with one of your doctors to stay ahead of your health.</p>
+        </div>
+        <button class="btn-apt" id="book-apt-btn" type="button">
+          📅 Book Appointment
+        </button>
+      </div>
+      <!-- Payment Methods Card -->
+      <div class="apt-teaser-card anim-4" id="payment-methods-card" style="margin-bottom: 24px; border-left: 4px solid var(--purple);">
+        <div class="apt-teaser-icon" style="background: var(--purple-light); color: var(--purple);">💳</div>
+        <div class="apt-teaser-text">
+          <h3 style="color: var(--purple); margin-bottom: 4px;">My Payment Methods</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+            <div style="display:flex;align-items:center;gap:8px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 16px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='#7c3aed'" onmouseout="this.style.borderColor='#e2e8f0'">
+              <span style="font-size:20px;">📱</span>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#1e293b;">UPI</div>
+                <div style="font-size:11px;color:#64748b;">Pay via UPI ID or QR</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 16px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='#7c3aed'" onmouseout="this.style.borderColor='#e2e8f0'">
+              <span style="font-size:20px;">💳</span>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#1e293b;">Card</div>
+                <div style="font-size:11px;color:#64748b;">Debit / Credit card</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 16px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='#7c3aed'" onmouseout="this.style.borderColor='#e2e8f0'">
+              <span style="font-size:20px;">🏦</span>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#1e293b;">Net Banking</div>
+                <div style="font-size:11px;color:#64748b;">All major banks</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 16px;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='#7c3aed'" onmouseout="this.style.borderColor='#e2e8f0'">
+              <span style="font-size:20px;">🛡️</span>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#1e293b;">Insurance</div>
+                <div style="font-size:11px;color:#64748b;">Health insurance claim</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-apt" style="background: var(--purple); color: white; white-space:nowrap;" type="button"
+          onclick="document.getElementById('pending-pay-card').querySelector('button').click()">
+          💳 Pay Now
+        </button>
+      </div>
+
+    </div><!-- /dash-body -->
+  </div><!-- /dashboard-page -->
+
+  <script>
+    /* ── Demo Data ─────────────────────────────────────────────── */
+    const DEMO_EMAIL    = 'demo@healthapp.com';
+    const DEMO_PASSWORD = 'demo123';
+
+    /* ── Elements ──────────────────────────────────────────────── */
+    const loginPage     = document.getElementById('login-page');
+    const dashPage      = document.getElementById('dashboard-page');
+    const loginForm     = document.getElementById('patient-login-form');
+    const emailInput    = document.getElementById('p-email');
+    const passwordInput = document.getElementById('p-password');
+    const loginBtn      = document.getElementById('p-login-btn');
+    const loginError    = document.getElementById('login-error');
+    const demoFillBtn   = document.getElementById('demo-fill-btn');
+    const logoutBtn     = document.getElementById('logout-btn');
+    const bookAptBtn    = document.getElementById('book-apt-btn');
+
+    /* ── Fill Demo Credentials ─────────────────────────────────── */
+    demoFillBtn.addEventListener('click', () => {
+      emailInput.value    = DEMO_EMAIL;
+      passwordInput.value = DEMO_PASSWORD;
+      loginError.style.display = 'none';
+      emailInput.focus();
+
+      // Brief highlight animation
+      [emailInput, passwordInput].forEach(el => {
+        el.style.transition = 'border-color .2s, box-shadow .2s, background .2s';
+        el.style.borderColor = '#2563eb';
+        el.style.boxShadow  = '0 0 0 3px rgba(37,99,235,.15)';
+        el.style.background  = '#eff6ff';
+        setTimeout(() => {
+          el.style.borderColor = '';
+          el.style.boxShadow  = '';
+          el.style.background  = '';
+        }, 800);
+      });
+    });
+
+    /* ── Login Submit ───────────────────────────────────────────── */
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email    = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      // Loading state
+      loginBtn.classList.add('loading');
+      loginBtn.disabled = true;
+      loginError.style.display = 'none';
+
+      // Simulate network delay
+      await new Promise(r => setTimeout(r, 900));
+
+      // Check demo credentials OR registered user credentials
+      const storedRaw = sessionStorage.getItem('registeredUser');
+      let storedUser  = null;
+      try { storedUser = storedRaw ? JSON.parse(storedRaw) : null; } catch(_) {}
+
+      const isDemo = (email === DEMO_EMAIL && password === DEMO_PASSWORD);
+      const isRegistered = storedUser &&
+        (email === storedUser.email || email === storedUser.username) &&
+        password === storedUser.password;
+
+      if (isDemo || isRegistered) {
+        // Personalize dashboard if registered user
+        if (isRegistered && storedUser) {
+          const n  = storedUser.name   || email;
+          const id = storedUser.userId || '';
+          const iv = n.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+          const tw = document.querySelector('.topbar-welcome');
+          const ta = document.querySelector('.topbar-avatar');
+          if (tw) tw.innerHTML = `Welcome back, <strong>${n.split(' ')[0]}!</strong>`;
+          if (ta) ta.textContent = iv;
+          const bh = document.querySelector('.welcome-text-group h1');
+          if (bh) bh.innerHTML = `👋 Welcome back, <span>${n}!</span>`;
+          const pa = document.querySelector('.profile-avatar');
+          const pn = document.querySelector('.profile-name');
+          const pi = document.querySelector('.profile-id');
+          if (pa) pa.textContent = iv;
+          if (pn) pn.textContent = n;
+          if (pi) pi.textContent = `Patient ID: #${id}`;
+        }
+        // Show dashboard
+        loginPage.style.display = 'none';
+        dashPage.style.display  = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // Error
+        loginBtn.classList.remove('loading');
+        loginBtn.disabled = false;
+        loginError.style.display = 'block';
+        loginError.textContent   = '⚠️ Invalid credentials. Use the demo credentials below to explore.';
+        // Shake the form card
+        const card = document.querySelector('.login-card');
+        card.style.animation = 'none';
+        card.offsetHeight; // reflow
+        card.style.animation = 'shake .45s cubic-bezier(.36,.07,.19,.97) both';
+      }
+    });
+
+    /* ── Logout ─────────────────────────────────────────────────── */
+    logoutBtn.addEventListener('click', () => {
+      dashPage.style.opacity  = '0';
+      dashPage.style.transition = 'opacity .3s ease';
+      setTimeout(() => {
+        dashPage.style.display  = 'none';
+        dashPage.style.opacity  = '1';
+        loginPage.style.display = 'grid';
+        // Clear inputs
+        emailInput.value    = '';
+        passwordInput.value = '';
+        loginError.style.display = 'none';
+      }, 300);
+    });
+
+    /* ── Book Appointment (demo only) ───────────────────────────── */
+    bookAptBtn.addEventListener('click', () => {
+      alert('🏥 Appointment booking coming soon!\n\nFor full features, use the Medicare Intelligence admin portal.');
+    });
+
+    /* ── Check URL params / sessionStorage on load ─────────────── */
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+
+      // ── Newly Registered Patient: auto-fill & auto-login ─────────
+      const raw = sessionStorage.getItem('newPatient');
+      if (raw) {
+        try {
+          const p = JSON.parse(raw);
+          // Keep as registeredUser so future manual logins also work
+          sessionStorage.setItem('registeredUser', raw);
+          sessionStorage.removeItem('newPatient');
+
+          const loginEmail = p.email    || p.username || '';
+          const loginPwd   = p.password || '';
+
+          // Fill in the login form fields with the registered credentials
+          emailInput.value    = loginEmail;
+          passwordInput.value = loginPwd;
+
+          // Blue highlight animation so user sees credentials being filled
+          [emailInput, passwordInput].forEach(el => {
+            el.style.transition  = 'border-color .25s, box-shadow .25s, background .25s';
+            el.style.borderColor = '#2563eb';
+            el.style.boxShadow   = '0 0 0 3px rgba(37,99,235,.18)';
+            el.style.background  = '#eff6ff';
+          });
+
+          // Auto-submit the login form after a short pause
+          setTimeout(() => {
+            loginForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+          }, 700);
+          return;
+        } catch (_) { /* fall through */ }
+      }
+
+      // ── Return from Payment: paid=1 ──────────────────────────────
+      if (urlParams.get('paid') === '1') {
+        loginPage.style.display = 'none';
+        dashPage.style.display  = 'block';
+        const pendingCard = document.getElementById('pending-pay-card');
+        const successCard = document.getElementById('paid-success-card');
+        if (pendingCard) pendingCard.style.display = 'none';
+        if (successCard) successCard.style.display = 'flex';
+        window.history.replaceState({}, document.title, 'patient.html');
+      }
+    });
+
+
+    /* ── Shake keyframe (dynamic) ───────────────────────────────── */
+    const shakeStyle = document.createElement('style');
+    shakeStyle.textContent = `
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20%       { transform: translateX(-8px); }
+        40%       { transform: translateX(8px); }
+        60%       { transform: translateX(-5px); }
+        80%       { transform: translateX(5px); }
+      }
+    `;
+    document.head.appendChild(shakeStyle);
+  </script>
+
+</body>
+</html>

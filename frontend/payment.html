@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicare Intelligence – Make Payment</title>
+  <link rel="stylesheet" href="styles/main.css" />
+  <style>
+    body { background-color: var(--bg-body); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .onboarding-card { background: var(--bg-card); padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); max-width: 480px; width: 100%; text-align: center; }
+    .payment-summary { background: var(--bg-body); padding: 16px; border-radius: 8px; margin-bottom: 24px; text-align: left; }
+    .payment-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .payment-row strong { color: var(--primary); }
+    .scanner-section { display: none; margin-top: 24px; padding-top: 24px; border-top: 1px dashed #e2e8f0; }
+    .qr-container { display: inline-block; background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 16px; }
+    .qr-container img { width: 220px; height: 220px; object-fit: cover; display: block; }
+    .instruction-text { color: var(--success); font-weight: 500; margin-bottom: 24px; }
+    .btn-full { width: 100%; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="onboarding-card">
+    <div style="font-size: 40px; margin-bottom: 12px;">💳</div>
+    <h2>Consultation Fee</h2>
+    <p class="text-muted" style="margin-bottom: 24px;">Please complete your payment to confirm the appointment.</p>
+    
+    <div class="payment-summary">
+      <div class="payment-row">
+        <span>Appointment ID:</span>
+        <strong id="display-appt-id">Loading...</strong>
+      </div>
+      <div class="payment-row">
+        <span>Consultation:</span>
+        <strong>General Checkup</strong>
+      </div>
+      <div class="payment-row">
+        <span>Amount Due:</span>
+        <strong style="font-size: 18px;">₹ 1,500.00</strong>
+      </div>
+    </div>
+
+    <!-- Payment Mode Selection -->
+    <div style="text-align: left; margin-bottom: 24px;">
+      <label style="font-weight: 600; margin-bottom: 8px; display: block; color: var(--gray-700);">Select Payment Mode:</label>
+      <div style="display: flex; gap: 16px;">
+        <label style="cursor: pointer;"><input type="radio" name="paymentMode" value="UPI" checked style="margin-right:4px;"> UPI (Scanner)</label>
+        <label style="cursor: pointer;"><input type="radio" name="paymentMode" value="Card" style="margin-right:4px;"> Credit/Debit Card</label>
+      </div>
+    </div>
+
+    <!-- Init Step -->
+    <button class="btn btn-primary btn-full" id="btn-make-payment">Make Payment</button>
+
+    <!-- Scanner Step (Hidden initially) -->
+    <div class="scanner-section" id="scanner-section">
+      <div id="upi-container">
+        <div class="qr-container">
+          <!-- Using the requested QR code provided by the user -->
+          <img src="assets/qr.jpg" alt="Payment QR Code Scanner" onerror="this.src='https://via.placeholder.com/220?text=QR+Code+Missing'" />
+        </div>
+        <p class="instruction-text">📱 Scan the QR code with any UPI app to pay <strong style="font-size: 18px; color: var(--primary);">₹ 1,500.00</strong></p>
+      </div>
+      
+      <div id="card-container" style="display: none; text-align: left; margin-bottom: 16px;">
+        <div style="background: var(--bg-body); padding: 16px; border-radius: 8px; border: 1px solid var(--gray-200);">
+          <div style="margin-bottom: 12px;">
+            <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block; color: var(--gray-600);">Card Number</label>
+            <input type="text" placeholder="XXXX-XXXX-XXXX-XXXX" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <div style="flex: 1;">
+              <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block; color: var(--gray-600);">Expiry</label>
+              <input type="text" placeholder="MM/YY" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+            <div style="flex: 1;">
+              <label style="font-size: 12px; font-weight: 600; margin-bottom: 4px; display: block; color: var(--gray-600);">CVV</label>
+              <input type="password" placeholder="•••" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="live-status" style="display: none; padding: 12px; margin-bottom: 20px; border-radius: 8px; font-weight: 500; text-align: center; background-color: #e2e3e5; color: #383d41;">Waiting for confirmation...</div>
+
+      <button class="btn btn-success btn-full" id="btn-complete-payment">Payment Done</button>
+    </div>
+  </div>
+
+  <script>
+    // ── Payment page: handles /payment.html?appointmentId=xxx flow ──────────
+    const API_BASE = '/api/payments';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const appointmentId = urlParams.get('appointmentId');
+
+      if (!appointmentId) {
+        alert('No Appointment ID found. Redirecting to dashboard.');
+        window.location.href = '/dashboard';
+        return;
+      }
+
+      const displayId   = document.getElementById('display-appt-id');
+      if (displayId) displayId.textContent = `#APT-${appointmentId.padStart(4, '0')}`;
+
+      const btnMakePay      = document.getElementById('btn-make-payment');
+      const scannerSection  = document.getElementById('scanner-section');
+      const btnCompletePay  = document.getElementById('btn-complete-payment');
+      const liveStatus      = document.getElementById('live-status');
+      const radios          = document.querySelectorAll('input[name="paymentMode"]');
+      const upiContainer    = document.getElementById('upi-container');
+      const cardContainer   = document.getElementById('card-container');
+
+      // Payment mode toggle
+      radios.forEach(r => r.addEventListener('change', e => {
+        if (e.target.value === 'UPI') {
+          upiContainer && (upiContainer.style.display = 'block');
+          cardContainer && (cardContainer.style.display = 'none');
+        } else {
+          upiContainer && (upiContainer.style.display = 'none');
+          cardContainer && (cardContainer.style.display = 'block');
+        }
+      }));
+
+      btnMakePay.addEventListener('click', () => {
+        btnMakePay.style.display = 'none';
+        scannerSection.style.display = 'block';
+      });
+
+      btnCompletePay.addEventListener('click', async () => {
+        btnCompletePay.disabled = true;
+        btnCompletePay.textContent = 'Verifying…';
+        liveStatus.style.display = 'block';
+        liveStatus.style.cssText += 'background:#fff3cd;color:#856404';
+        liveStatus.textContent = '📡 Checking payment status…';
+
+        const selectedMode = document.querySelector('input[name="paymentMode"]:checked').value;
+        await new Promise(r => setTimeout(r, 1500));
+        liveStatus.style.cssText += 'background:#cce5ff;color:#004085';
+        liveStatus.textContent = '🏦 Processing with bank…';
+        await new Promise(r => setTimeout(r, 1500));
+
+        try {
+          const res  = await fetch(`${API_BASE}`, {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('hms_token')}`
+            },
+            body: JSON.stringify({ appointmentId: parseInt(appointmentId), amount: 1500, method: selectedMode }),
+          });
+          const data = await res.json();
+          if (res.ok && data.paymentId) {
+            liveStatus.style.cssText += 'background:#d4edda;color:#155724';
+            liveStatus.textContent = '✅ Payment received! Redirecting…';
+            setTimeout(() => { window.location.href = `receipt.html?paymentId=${data.paymentId}`; }, 1200);
+          } else {
+            liveStatus.style.cssText += 'background:#f8d7da;color:#721c24';
+            liveStatus.textContent = data.error || 'Payment failed. Please try again.';
+            btnCompletePay.disabled = false;
+            btnCompletePay.textContent = 'Payment Done';
+          }
+        } catch (err) {
+          liveStatus.style.cssText += 'background:#f8d7da;color:#721c24';
+          liveStatus.textContent = 'Network error verifying payment.';
+          btnCompletePay.disabled = false;
+          btnCompletePay.textContent = 'Payment Done';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

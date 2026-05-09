@@ -1,0 +1,34 @@
+# ── Build output ──────────────────────────────────────────────
+backend/bin/
+backend/obj/
+
+# ── EF Core Migrations (keep source, ignore snapshots if desired)
+# backend/Migrations/
+
+# ── .NET user secrets & sensitive config ──────────────────────
+**/appsettings.Development.json
+**/secrets.json
+
+# ── IDE / Editor ──────────────────────────────────────────────
+.vs/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+
+# ── macOS ─────────────────────────────────────────────────────
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# ── Logs ──────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Node (if added later) ─────────────────────────────────────
+node_modules/
+
+# ── Environment / secrets ─────────────────────────────────────
+.env
+.env.*
+!.env.example

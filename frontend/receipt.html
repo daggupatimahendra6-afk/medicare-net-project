@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicare Intelligence – Payment Receipt</title>
+  <link rel="stylesheet" href="styles/main.css" />
+  <style>
+    body { background-color: var(--bg-body); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; font-family: 'Inter', sans-serif;}
+    .receipt-card { background: var(--bg-card); padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); max-width: 480px; width: 100%; position: relative;}
+    /* Zigzag effect at bottom */
+    .receipt-card::after {
+      content: ""; position: absolute; bottom: -8px; left: 0; width: 100%; height: 8px;
+      /* CSS pattern for receipt edge */
+      background: linear-gradient(135deg, transparent 5px, var(--bg-card) 0) 0 0, linear-gradient(-135deg, transparent 5px, var(--bg-card) 0) 0 0;
+      background-size: 16px 16px; background-repeat: repeat-x;
+    }
+    
+    .receipt-header { text-align: center; margin-bottom: 32px; border-bottom: 2px dashed #e2e8f0; padding-bottom: 24px; }
+    .receipt-header h2 { margin: 8px 0 4px; }
+    .receipt-status { color: var(--success); font-weight: bold; font-size: 20px; letter-spacing: 1px; }
+    .receipt-status-hi { font-size: 14px; opacity: 0.8; }
+    
+    .receipt-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 15px; }
+    .receipt-row span { color: var(--text-muted); }
+    .receipt-row strong { color: var(--text-main); font-weight: 500; text-align: right;}
+    .receipt-total { border-top: 1px solid #e2e8f0; margin-top: 16px; padding-top: 16px; font-size: 18px; }
+    
+    .btn-full { width: 100%; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: 500; margin-top: 32px; }
+    
+    @media print {
+      body { background: white; padding: 0; }
+      .receipt-card { box-shadow: none; max-width: 100%; padding: 20px; }
+      .receipt-card::after { display: none; }
+      .btn-full, .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-card">
+    <div class="receipt-header">
+      <div style="font-size: 40px; margin-bottom: 8px;">✅</div>
+      <div class="receipt-status">SUCCESS</div>
+      <div class="receipt-status-hi">सफल</div>
+      <h2 style="margin-top: 16px;">Medicare Intelligence</h2>
+      <p class="text-muted" style="margin: 0; font-size: 14px;">Official Payment Receipt</p>
+    </div>
+    
+    <div id="receipt-details">
+      <div style="text-align: center; color: var(--text-muted);">Generating receipt details...</div>
+    </div>
+
+    <div class="no-print">
+      <button class="btn btn-primary btn-full" id="btn-print">🖨️ Download / Print Receipt</button>
+      <div style="text-align: center; margin-top: 16px;">
+        <a href="/dashboard" style="color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 500;">Return to Dashboard →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Receipt page: /receipt.html?paymentId=xxx ─────────────────
+    const API_BASE = '/api/payments';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const paymentId  = new URLSearchParams(window.location.search).get('paymentId');
+      const detailsDiv = document.getElementById('receipt-details');
+
+      if (!paymentId) {
+        detailsDiv.innerHTML = '<div style="color:red;text-align:center;">Invalid Receipt ID.</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/${paymentId}`, {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('hms_token')}`
+          }
+        });
+        if (!res.ok) throw new Error('Receipt not found');
+        const data = await res.json();
+
+        const dateStr = new Date(data.paymentDate).toLocaleString('en-IN', {
+          dateStyle: 'medium', timeStyle: 'short',
+        });
+
+        detailsDiv.innerHTML = `
+          <div class="receipt-row"><span>Patient Name</span><strong>${data.patientName || 'Patient'}</strong></div>
+          <div class="receipt-row"><span>Appointment Ref</span><strong>#APT-${String(data.appointmentId).padStart(4,'0')}</strong></div>
+          <div class="receipt-row"><span>Payment ID (Txn)</span><strong>${data.transactionId || data.paymentId}</strong></div>
+          <div class="receipt-row"><span>Payment Mode</span><strong>${data.method || 'UPI'}</strong></div>
+          <div class="receipt-row"><span>Date &amp; Time</span><strong>${dateStr}</strong></div>
+          <div class="receipt-row"><span>Consultation Note</span><strong>General Checkup</strong></div>
+          <div class="receipt-row receipt-total">
+            <span>Amount Paid</span>
+            <strong style="color:var(--primary)">₹ ${data.amount.toFixed(2)}</strong>
+          </div>`;
+
+        document.getElementById('btn-print')?.addEventListener('click', () => window.print());
+      } catch (err) {
+        detailsDiv.innerHTML = '<div style="color:red;text-align:center;">Could not load receipt data.</div>';
+      }
+    });
+  </script>
+</body>
+</html>

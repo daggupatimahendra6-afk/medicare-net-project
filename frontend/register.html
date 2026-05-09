@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicare Intelligence – Patient Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #1e40af 0%, #0891b2 60%, #065f46 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.22);
+      max-width: 680px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(135deg, #1e40af, #0891b2);
+      padding: 32px 40px 28px;
+      text-align: center;
+      color: white;
+      position: relative;
+    }
+    .card-header-icon { font-size: 44px; margin-bottom: 10px; }
+    .card-header h1 { font-size: 26px; font-weight: 800; letter-spacing: -.5px; margin-bottom: 6px; }
+    .card-header p  { font-size: 14px; opacity: .8; }
+    .card-body { padding: 36px 40px 40px; }
+
+    /* Section dividers */
+    .section-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1px; color: #2563eb;
+      margin: 24px 0 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px; background: #e2e8f0;
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    /* Form groups */
+    .form-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .form-row .fg { flex: 1; min-width: 200px; }
+    .fg { margin-bottom: 16px; }
+    label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: #475569; margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: .4px;
+    }
+    label span.req { color: #ef4444; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #1e293b;
+      background: #f8fafc;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #2563eb;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+    input::placeholder, textarea::placeholder { color: #94a3b8; }
+    textarea { resize: vertical; }
+
+    /* Password input wrapper */
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 44px; }
+    .pw-toggle {
+      position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      font-size: 16px; color: #64748b; padding: 4px;
+      line-height: 1;
+    }
+
+    /* Error messages */
+    .err { color: #dc2626; font-size: 11px; margin-top: 4px; display: none; }
+
+    /* Strength bar */
+    .pw-strength-bar {
+      height: 3px; border-radius: 3px;
+      background: #e2e8f0; margin-top: 6px; overflow: hidden;
+    }
+    .pw-strength-fill {
+      height: 100%; border-radius: 3px; width: 0;
+      transition: width .3s, background .3s;
+    }
+    .pw-strength-label { font-size: 11px; color: #64748b; margin-top: 3px; }
+
+    /* Alert */
+    .form-alert {
+      display: none; padding: 12px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 500; text-align: center;
+      margin-bottom: 18px;
+    }
+
+    /* Submit button */
+    .btn-register {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+      color: white; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer; margin-top: 8px;
+      transition: transform .15s, box-shadow .15s, opacity .15s;
+      box-shadow: 0 4px 16px rgba(37,99,235,.3);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-register:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,.4); }
+    .btn-register:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+    .login-link { text-align: center; margin-top: 18px; font-size: 13px; color: #64748b; }
+    .login-link a { color: #2563eb; font-weight: 600; text-decoration: none; }
+    .login-link a:hover { text-decoration: underline; }
+
+    /* ── SUCCESS OVERLAY ─────────────────────────────── */
+    #success-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15,23,42,.65);
+      backdrop-filter: blur(7px);
+      align-items: center; justify-content: center;
+    }
+    #success-overlay.show { display: flex; animation: overlayIn .3s ease; }
+    @keyframes overlayIn { from { opacity:0 } to { opacity:1 } }
+
+    #success-card {
+      background: #fff; border-radius: 22px;
+      padding: 48px 40px 40px;
+      max-width: 440px; width: 92%;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(0,0,0,.28);
+      position: relative; overflow: hidden;
+      animation: cardIn .42s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform:scale(.72) translateY(28px) }
+      to   { opacity:1; transform:scale(1)   translateY(0) }
+    }
+    #success-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:5px;
+      background: linear-gradient(90deg,#2563eb,#0891b2,#059669);
+    }
+    .sc-check {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg,#d1fae5,#a7f3d0);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px; margin: 0 auto 18px;
+      animation: popIn .5s .15s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+    .sc-title { font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing:-.5px; margin-bottom: 6px; }
+    .sc-sub { font-size: 14px; color: #64748b; line-height: 1.6; margin-bottom: 24px; }
+    .sc-id-box {
+      background: #f1f5f9; border: 1.5px dashed #94a3b8;
+      border-radius: 12px; padding: 14px 20px; margin-bottom: 12px;
+    }
+    .sc-id-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing:.8px; color:#2563eb; margin-bottom:4px; }
+    .sc-id-value { font-size: 22px; font-weight: 800; color:#0f172a; font-family:'Courier New',monospace; letter-spacing:2px; }
+    .sc-cred-box {
+      background: #eff6ff; border: 1.5px solid #bfdbfe;
+      border-radius: 12px; padding: 12px 18px; margin-bottom: 24px; text-align: left;
+    }
+    .sc-cred-row { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding: 3px 0; }
+    .sc-cred-key { color:#64748b; font-weight:500; }
+    .sc-cred-val { font-weight:700; color:#1e293b; font-family:'Courier New',monospace; font-size:12px; }
+    .sc-progress { height:4px; border-radius:4px; background:#e2e8f0; margin-bottom:14px; overflow:hidden; }
+    .sc-progress-fill {
+      height:100%; border-radius:4px;
+      background: linear-gradient(90deg,#2563eb,#0891b2);
+      width: 0; animation: fillBar 2.8s linear forwards;
+    }
+    @keyframes fillBar { from{width:0} to{width:100%} }
+    .sc-note { font-size:12px; color:#94a3b8; margin-bottom:18px; }
+    .sc-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      background: linear-gradient(135deg,#2563eb,#0891b2);
+      color:white; border:none; border-radius:10px;
+      padding:13px 30px; font-size:14px; font-weight:700;
+      cursor:pointer; box-shadow:0 4px 16px rgba(37,99,235,.3);
+      transition: transform .15s, box-shadow .15s;
+      font-family:inherit;
+    }
+    .sc-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(37,99,235,.4); }
+  </style>
+</head>
+<body>
+
+  <!-- ── Success Overlay ─────────────────────────────── -->
+  <div id="success-overlay">
+    <div id="success-card">
+      <div class="sc-check">✅</div>
+      <div class="sc-title">Registered Successfully!</div>
+      <div class="sc-sub">Welcome, <strong id="sc-name"></strong>!<br>Your patient account is ready.</div>
+      <div class="sc-id-box">
+        <div class="sc-id-label">Your Patient ID</div>
+        <div class="sc-id-value" id="sc-id"></div>
+      </div>
+      <div class="sc-cred-box">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#2563eb;margin-bottom:8px;">Your Login Credentials</div>
+        <div class="sc-cred-row"><span class="sc-cred-key">Username</span><span class="sc-cred-val" id="sc-uname"></span></div>
+        <div class="sc-cred-row"><span class="sc-cred-key">Password</span><span class="sc-cred-val">••••••••</span></div>
+      </div>
+      <div class="sc-progress"><div class="sc-progress-fill" id="sc-fill"></div></div>
+      <div class="sc-note">Taking you to your dashboard in 3 seconds…</div>
+      <button class="sc-btn" id="sc-goto-btn">🏥 Go to Dashboard →</button>
+    </div>
+  </div>
+
+  <!-- ── Registration Card ──────────────────────────── -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon">🏥</div>
+      <h1>Patient Registration</h1>
+      <p>Create your account to access the Medicare patient portal</p>
+    </div>
+
+    <div class="card-body">
+      <div class="form-alert" id="form-alert"></div>
+
+      <form id="register-form" novalidate autocomplete="off">
+
+        <!-- Account Credentials -->
+        <div class="section-label">🔐 Account Credentials</div>
+
+        <div class="form-row">
+          <div class="fg">
+            <label>Username <span class="req">*</span></label>
+            <input type="text" id="reg-username" placeholder="e.g. john_doe" autocomplete="off" />
+            <div class="err" id="err-username">Username must be at least 4 characters (letters, numbers, _).</div>
+          </div>
+          <div class="fg">
+            <label>Email Address <span class="req">*</span></label>
+            <input type="email" id="reg-email" placeholder="e.g. jane@example.com" />
+            <div class="err" id="err-email">Valid email is required.</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="fg">
+            <label>Password <span class="req">*</span></label>
+            <div class="pw-wrap">
+              <input type="password" id="reg-password" placeholder="Minimum 6 characters" autocomplete="new-password" />
+              <button type="button" class="pw-toggle" id="toggle-pw" title="Show/Hide Password">👁</button>
+            </div>
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="pw-fill"></div></div>
+            <div class="pw-strength-label" id="pw-label"></div>
+            <div class="err" id="err-password">Password must be at least 6 characters.</div>
+          </div>
+          <div class="fg">
+            <label>Confirm Password <span class="req">*</span></label>
+            <div class="pw-wrap">
+              <input type="password" id="reg-confirm-password" placeholder="Re-enter password" autocomplete="new-password" />
+              <button type="button" class="pw-toggle" id="toggle-cpw" title="Show/Hide Password">👁</button>
+            </div>
+            <div class="err" id="err-confirm-password">Passwords do not match.</div>
+          </div>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="section-label">👤 Personal Information</div>
+
+        <div class="fg">
+          <label>Full Name <span class="req">*</span></label>
+          <input type="text" id="reg-name" placeholder="e.g. Jane Doe" />
+          <div class="err" id="err-name">Full name is required.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="fg">
+            <label>Date of Birth <span class="req">*</span></label>
+            <input type="date" id="reg-dob" />
+            <div class="err" id="err-dob">Valid DOB is required.</div>
+          </div>
+          <div class="fg">
+            <label>Gender <span class="req">*</span></label>
+            <select id="reg-gender">
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+            <div class="err" id="err-gender">Please select a gender.</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="fg">
+            <label>Phone Number <span class="req">*</span></label>
+            <input type="tel" id="reg-phone" placeholder="10-digit number" />
+            <div class="err" id="err-phone">Valid 10-digit phone is required.</div>
+          </div>
+          <div class="fg">
+            <label>Blood Group</label>
+            <select id="reg-blood">
+              <option value="">Select Blood Group</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option>
+              <option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div class="section-label">📍 Address</div>
+
+        <div class="fg">
+          <label>Home Address <span class="req">*</span></label>
+          <textarea id="reg-address" rows="2" placeholder="Full address"></textarea>
+          <div class="err" id="err-address">Address is required.</div>
+        </div>
+
+        <div class="form-row">
+          <div class="fg">
+            <label>City / State <span class="req">*</span></label>
+            <input type="text" id="reg-citystate" placeholder="e.g. Pune, MH" />
+            <div class="err" id="err-citystate">City/State is required.</div>
+          </div>
+          <div class="fg">
+            <label>Pincode <span class="req">*</span></label>
+            <input type="text" id="reg-pincode" placeholder="e.g. 411001" />
+            <div class="err" id="err-pincode">Valid 5-6 digit pincode required.</div>
+          </div>
+        </div>
+
+        <!-- Optional -->
+        <div class="section-label">📋 Additional Info</div>
+
+        <div class="form-row">
+          <div class="fg">
+            <label>Emergency Contact</label>
+            <input type="tel" id="reg-emergency" placeholder="10-digit number" />
+            <div class="err" id="err-emergency">Invalid emergency contact.</div>
+          </div>
+          <div class="fg">
+            <label>Medical History (Optional)</label>
+            <input type="text" id="reg-history" placeholder="e.g. Diabetic, No allergies" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-register" id="btn-register">
+          <span id="btn-text">🏥 Register</span>
+        </button>
+
+        <div class="login-link">
+          Already have an account? <a href="login.html">Sign in here</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+<script>
+// ── Inline registration script (no module needed) ──────────────────
+
+const API_BASE = '/api/onboarding';
+
+// ── Password visibility toggles ────────────────────────────────────
+document.getElementById('toggle-pw').addEventListener('click', () => {
+  const inp = document.getElementById('reg-password');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+});
+document.getElementById('toggle-cpw').addEventListener('click', () => {
+  const inp = document.getElementById('reg-confirm-password');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+});
+
+// ── Password strength meter ────────────────────────────────────────
+document.getElementById('reg-password').addEventListener('input', () => {
+  const val = document.getElementById('reg-password').value;
+  const fill = document.getElementById('pw-fill');
+  const label = document.getElementById('pw-label');
+  let strength = 0;
+  if (val.length >= 6) strength++;
+  if (val.length >= 10) strength++;
+  if (/[A-Z]/.test(val)) strength++;
+  if (/[0-9]/.test(val)) strength++;
+  if (/[^A-Za-z0-9]/.test(val)) strength++;
+  const levels = [
+    { w:'0%',   bg:'#e2e8f0', txt:'' },
+    { w:'20%',  bg:'#ef4444', txt:'Very weak' },
+    { w:'40%',  bg:'#f97316', txt:'Weak' },
+    { w:'60%',  bg:'#eab308', txt:'Fair' },
+    { w:'80%',  bg:'#22c55e', txt:'Strong' },
+    { w:'100%', bg:'#15803d', txt:'Very strong' },
+  ];
+  const lv = levels[strength];
+  fill.style.width = lv.w;
+  fill.style.background = lv.bg;
+  label.textContent = lv.txt;
+  label.style.color = lv.bg;
+});
+
+// ── Helpers ────────────────────────────────────────────────────────
+function setErr(id, show) {
+  const el = document.getElementById(id);
+  const field = id.replace('err-', 'reg-');
+  const inp = document.getElementById(field);
+  if (el) el.style.display = show ? 'block' : 'none';
+  if (inp) inp.style.borderColor = show ? '#dc2626' : '';
+  return !show;
+}
+
+function validateAll() {
+  let ok = true;
+  const v = (id) => document.getElementById(id)?.value.trim();
+
+  // Username
+  ok = setErr('err-username', !/^[a-zA-Z0-9_]{4,}$/.test(v('reg-username'))) && ok;
+  // Email
+  ok = setErr('err-email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('reg-email'))) && ok;
+  // Password
+  ok = setErr('err-password', (v('reg-password') || '').length < 6) && ok;
+  // Confirm Password
+  const pw = document.getElementById('reg-password').value;
+  const cpw = document.getElementById('reg-confirm-password').value;
+  ok = setErr('err-confirm-password', pw !== cpw || cpw === '') && ok;
+  // Name
+  ok = setErr('err-name', !v('reg-name')) && ok;
+  // DOB
+  ok = setErr('err-dob', !v('reg-dob')) && ok;
+  // Gender
+  ok = setErr('err-gender', !v('reg-gender')) && ok;
+  // Phone
+  ok = setErr('err-phone', !/^\d{10}$/.test(v('reg-phone'))) && ok;
+  // Address
+  ok = setErr('err-address', !v('reg-address')) && ok;
+  // City/State
+  ok = setErr('err-citystate', !v('reg-citystate')) && ok;
+  // Pincode
+  ok = setErr('err-pincode', !/^\d{5,6}$/.test(v('reg-pincode'))) && ok;
+  // Emergency (optional)
+  const em = v('reg-emergency');
+  if (em) ok = setErr('err-emergency', !/^\d{10}$/.test(em)) && ok;
+
+  return ok;
+}
+
+// Clear error on input
+document.querySelectorAll('input, select, textarea').forEach(el => {
+  el.addEventListener('input', () => {
+    el.style.borderColor = '';
+    const errId = 'err-' + el.id.replace('reg-', '');
+    const err = document.getElementById(errId);
+    if (err) err.style.display = 'none';
+  });
+});
+
+// ── Form Submit ────────────────────────────────────────────────────
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!validateAll()) return;
+
+  const btn = document.getElementById('btn-register');
+  const btnText = document.getElementById('btn-text');
+  const formAlert = document.getElementById('form-alert');
+
+  btn.disabled = true;
+  btnText.textContent = '⏳ Registering...';
+  formAlert.style.display = 'none';
+
+  const name     = document.getElementById('reg-name').value.trim();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+
+  const payload = {
+    name,
+    username,
+    password,
+    email:            document.getElementById('reg-email').value.trim(),
+    phone:            document.getElementById('reg-phone').value.trim(),
+    address:          document.getElementById('reg-address').value.trim(),
+    dob:              document.getElementById('reg-dob').value.trim(),
+    gender:           document.getElementById('reg-gender').value.trim(),
+    cityState:        document.getElementById('reg-citystate').value.trim(),
+    pincode:          document.getElementById('reg-pincode').value.trim(),
+    emergencyContact: document.getElementById('reg-emergency').value.trim(),
+    bloodGroup:       document.getElementById('reg-blood').value.trim(),
+    medicalHistory:   document.getElementById('reg-history').value.trim()
+  };
+
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (data.token) {
+      const userId = data.userId;
+
+      // Build the session payload for auto-login form filling
+      const sessionData = JSON.stringify({
+        name,
+        username,
+        userId,
+        email:      payload.email,
+        password,
+        phone:      payload.phone,
+        dob:        payload.dob
+      });
+      
+      sessionStorage.setItem('newPatient', sessionData);
+
+      showSuccess(name, userId, username);
+    } else {
+      showError(data.error || 'Registration failed. Please try again.');
+      btn.disabled = false;
+      btnText.textContent = '🏥 Register';
+    }
+  } catch (err) {
+    console.error('Registration error:', err);
+    showError('Network error. Please check your connection and try again.');
+    btn.disabled = false;
+    btnText.textContent = '🏥 Register';
+  }
+});
+
+
+function showError(msg) {
+  const el = document.getElementById('form-alert');
+  el.style.display = 'block';
+  el.style.background = '#fee2e2';
+  el.style.color = '#991b1b';
+  el.textContent = '⚠️ ' + msg;
+}
+
+// ── Success Overlay ────────────────────────────────────────────────
+function showSuccess(name, userId, username) {
+  document.getElementById('sc-name').textContent  = name;
+  document.getElementById('sc-id').textContent    = userId;
+  document.getElementById('sc-uname').textContent = username;
+
+  const overlay = document.getElementById('success-overlay');
+  overlay.classList.add('show');
+
+  // Update button text
+  const goBtn = document.getElementById('sc-goto-btn');
+  if (goBtn) goBtn.textContent = '🏥 Go to Login';
+
+  function goToLogin() {
+    window.location.href = 'login.html';
+  }
+
+  document.getElementById('sc-goto-btn').addEventListener('click', goToLogin);
+  // Auto redirect after 3 seconds
+  setTimeout(goToLogin, 3000);
+
+}
+</script>
+</body>
+</html>

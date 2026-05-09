@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicare Intelligence – Sign In</title>
+  <meta name="description" content="Sign in or register for Medicare Intelligence – Smart Healthcare Platform" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+
+<body>
+  <!-- Animated background -->
+  <div class="bg-canvas"></div>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="auth-page">
+
+    <!-- ── Brand Panel ─────────────────────────────────────────── -->
+    <div class="auth-brand">
+      <div class="auth-brand-logo">🏥</div>
+      <h1>Medicare Intelligence</h1>
+      <p>Sign in to access your patient dashboard, medical records, appointments and more.</p>
+    </div>
+
+    <!-- ── Form Panel ──────────────────────────────────────────── -->
+    <div class="auth-form-panel">
+      <div class="auth-card">
+        <h2>Welcome back</h2>
+        <p class="subtitle">Sign in to your account or create a new one.</p>
+
+        <div class="auth-tabs" role="tablist" style="display:none">
+          <button class="auth-tab active" id="tab-login"    role="tab" aria-selected="true" style="width: 100%; border-radius: 8px;">Sign In</button>
+          <button class="auth-tab"        id="tab-register" role="tab" aria-selected="false" style="display: none;">Register as Patient</button>
+        </div>
+
+        <!-- ══ LOGIN FORM ══════════════════════════════════════ -->
+        <form id="login-form" novalidate>
+
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email address</label>
+            <input
+              id="login-email"
+              type="email"
+              name="email"
+              class="form-control"
+              placeholder="you@example.com"
+              required
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <div class="pwd-field-wrap">
+              <input
+                id="login-password"
+                type="password"
+                name="password"
+                class="form-control"
+                placeholder="••••••••"
+                required
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="pwd-toggle-btn"
+                data-pwd-toggle="login-password"
+                id="show-pwd-toggle"
+                aria-label="Toggle password visibility"
+              >Show</button>
+            </div>
+          </div>
+
+          <!-- Remember me + Forgot password -->
+          <div class="remember-row">
+            <label class="remember-label">
+              <input type="checkbox" id="remember-me" checked />
+              Remember me
+            </label>
+            <a href="#" class="forgot-link" id="forgot-link">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="login-submit-btn">
+            Sign In →
+          </button>
+        </form>
+
+        <!-- ══ REGISTER FORM (Patient only) ═════════════════════════ -->
+        <form id="register-form" class="hidden" novalidate>
+
+          <div class="patient-reg-note">
+            <span class="patient-reg-icon">🧑</span>
+            <div>
+              <div class="patient-reg-title">Creating a Patient Account</div>
+              <div class="patient-reg-sub">To register as a Doctor or Admin, please contact your hospital administrator.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-name">Full name</label>
+            <input id="reg-name" type="text" name="name" class="form-control" placeholder="e.g. Rahul Sharma" required autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email address</label>
+            <input id="reg-email" type="email" name="email" class="form-control" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="reg-password">Password</label>
+              <div class="pwd-field-wrap">
+                <input id="reg-password" type="password" name="password" class="form-control" placeholder="Min. 8 chars" required minlength="8" autocomplete="new-password" />
+                <button type="button" class="pwd-toggle-btn" data-pwd-toggle="reg-password">Show</button>
+              </div>
+              <div class="pwd-strength" id="pwd-strength-wrap">
+                <div class="pwd-strength-bar"><div class="pwd-strength-fill" id="pwd-strength-fill"></div></div>
+                <div class="pwd-strength-label" id="pwd-strength-label">Enter a password</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-confirm">Confirm password</label>
+              <div class="pwd-field-wrap">
+                <input id="reg-confirm" type="password" name="confirm" class="form-control" placeholder="Repeat password" required autocomplete="new-password" />
+                <button type="button" class="pwd-toggle-btn" data-pwd-toggle="reg-confirm">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Patient health profile (always shown) -->
+          <div id="patient-extra-fields">
+            <div class="form-divider">🧑 Your health profile</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="pat-dob">Date of birth</label>
+                <input id="pat-dob" type="date" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pat-blood">Blood group</label>
+                <select id="pat-blood" class="form-control">
+                  <option value="">Select…</option>
+                  <option>A+</option><option>A-</option>
+                  <option>B+</option><option>B-</option>
+                  <option>AB+</option><option>AB-</option>
+                  <option>O+</option><option>O-</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pat-contact">Contact number</label>
+              <input id="pat-contact" type="tel" class="form-control" placeholder="10-digit mobile number" maxlength="15" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pat-history">Medical history <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+              <textarea id="pat-history" class="form-control" rows="3" placeholder="Existing conditions, allergies, past surgeries…"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="reg-submit-btn">
+            Create Patient Account →
+          </button>
+        </form>
+
+        <!-- ══ DEMO CREDENTIALS BOX ═════════════════════════════ -->
+        <div class="demo-creds-box">
+          <div class="demo-creds-title">🔑 Demo Credentials — explore different roles</div>
+          <div class="demo-creds-roles">
+
+            <button class="demo-role-btn" type="button" data-demo-role="Patient" id="demo-patient-btn">
+              <div class="demo-role-left">
+                <div class="demo-role-icon patient">🧑</div>
+                <div class="demo-role-info">
+                  <div class="demo-role-name">Patient Demo</div>
+                  <div class="demo-role-cred" style="display: none;">demo@healthapp.com · demo123</div>
+                </div>
+              </div>
+              <span class="demo-role-badge badge-patient">Patient</span>
+            </button>
+
+            <button class="demo-role-btn" type="button" data-demo-role="Doctor" id="demo-doctor-btn">
+              <div class="demo-role-left">
+                <div class="demo-role-icon doctor">👨‍⚕️</div>
+                <div class="demo-role-info">
+                  <div class="demo-role-name">Doctor Demo</div>
+                  <div class="demo-role-cred" style="display: none;">doctor@healthapp.com · doctor123</div>
+                </div>
+              </div>
+              <span class="demo-role-badge badge-doctor">Doctor</span>
+            </button>
+
+            <button class="demo-role-btn" type="button" data-demo-role="Admin" id="demo-admin-btn">
+              <div class="demo-role-left">
+                <div class="demo-role-icon admin">🛠️</div>
+                <div class="demo-role-info">
+                  <div class="demo-role-name">Admin Demo</div>
+                  <div class="demo-role-cred" style="display: none;">admin@healthapp.com · admin123</div>
+                </div>
+              </div>
+              <span class="demo-role-badge badge-admin">Admin</span>
+            </button>
+
+          </div>
+          <div class="demo-note">Click any role to auto-fill and sign in instantly.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/auth.js"></script>
+
+  <script>
+    // Forgot password (demo only)
+    document.getElementById('forgot-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      if (email) {
+        alert(`✅ If ${email} exists in our system, a password reset link will be sent.\n\n(This is a demo — no email will actually be sent.)`);
+      } else {
+        document.getElementById('login-email').focus();
+        alert('Please enter your email address first, then click Forgot Password.');
+      }
+    });
+  </script>
+</body>
+</html>
