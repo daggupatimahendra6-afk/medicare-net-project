@@ -108,22 +108,9 @@ app.UseSwaggerUI(c =>
     c.DocumentTitle = "Medicare Intelligence API";
 });
 
-// ── Serve Frontend Static Files (no .html extensions needed) ───────
-// Serves everything in /frontend from the root URL
-var frontendPath = Path.GetFullPath(
-    Path.Combine(Directory.GetCurrentDirectory(), "..", "frontend"));
-
-if (Directory.Exists(frontendPath))
-{
-    // ── Serve JS, CSS, images and other assets (NOT .html files) ──────
-    // HTML pages are served below via routing so .html never appears in URL
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new PhysicalFileProvider(frontendPath),
-        RequestPath  = "",
-        ServeUnknownFileTypes = false,
-    });
-}
+// ── Serve Frontend Static Files (wwwroot) ──────────────────────────
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseCors();
 app.UseAuthentication();
@@ -136,8 +123,8 @@ app.MapControllers();
 // CLEAN URLs — .html extensions are completely hidden from the browser
 // ══════════════════════════════════════════════════════════════════
 
-// Helper: serve an HTML file from the frontend directory
-string HtmlFile(string name) => Path.Combine(frontendPath, name);
+// Helper: serve an HTML file from wwwroot directory
+string HtmlFile(string name) => Path.Combine(app.Environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), name);
 
 // ── Forward: clean URL → serves HTML file content directly ─────────
 //   /              → index.html   (Welcome / Home page)
